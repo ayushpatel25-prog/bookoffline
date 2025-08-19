@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PsychCare - Book Appointment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom animations for buttons */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .btn-animated {
+            transition: all 0.3s ease;
+        }
+        .btn-animated:hover {
+            animation: pulse 0.5s;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+        /* Popup animation */
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .popup {
+            animation: slideIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <!-- Header -->
+    <header class="bg-blue-600 text-white py-6 shadow-lg">
+        <div class="container mx-auto text-center">
+            <h1 class="text-4xl font-bold">PsychCare</h1>
+            <p class="text-lg mt-2">Your Trusted Mental Health Partner</p>
+        </div>
+    </header>
+
+    <!-- Main Section -->
+    <main class="container mx-auto py-12 px-4">
+        <section class="bg-white rounded-lg shadow-lg p-8 max-w-2xl mx-auto">
+            <h2 class="text-2xl font-semibold text-blue-800 mb-6 text-center">Book an Appointment</h2>
+            <div class="space-y-6">
+                <!-- State Selection -->
+                <div>
+                    <label for="state" class="block text-lg font-medium text-gray-700">Select State</label>
+                    <select id="state" class="mt-2 block w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <option value="">Select a State</option>
+                        <option value="Maharashtra">Maharashtra</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Karnataka">Karnataka</option>
+                        <option value="Tamil Nadu">Tamil Nadu</option>
+                        <option value="Uttar Pradesh">Uttar Pradesh</option>
+                    </select>
+                </div>
+
+                <!-- District Selection -->
+                <div>
+                    <label for="district" class="block text-lg font-medium text-gray-700">Select District</label>
+                    <select id="district" class="mt-2 block w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" disabled>
+                        <option value="">Select a District</option>
+                    </select>
+                </div>
+
+                <!-- Center and Doctor Info -->
+                <div id="center-info" class="hidden bg-blue-50 p-4 rounded-lg">
+                    <h3 class="text-lg font-semibold text-blue-800">Nearest Psychiatry Center</h3>
+                    <p id="center-name" class="text-gray-700"></p>
+                    <p id="doctor-name" class="text-gray-700"></p>
+                    <p id="center-address" class="text-gray-700"></p>
+                </div>
+
+                <!-- Appointment Date -->
+                <div>
+                    <label for="appointment-date" class="block text-lg font-medium text-gray-700">Select Date</label>
+                    <input type="date" id="appointment-date" class="mt-2 block w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <!-- Submit Button -->
+                <button id="book-btn" class="btn-animated w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700">Book Appointment</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Popup Modal -->
+    <div id="popup" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+        <div class="bg-white p-6 rounded-lg shadow-lg max-w-md w-full popup">
+            <h3 class="text-xl font-semibold text-blue-800 mb-4">Appointment Confirmed!</h3>
+            <p id="popup-message" class="text-gray-700 mb-4"></p>
+            <div class="flex justify-between">
+                <a id="center-link" href="#" target="_blank" class="btn-animated bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700">Visit Center Website</a>
+                <button id="close-popup" class="btn-animated bg-gray-600 text-white py-2 px-4 rounded-lg hover:bg-gray-700">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-blue-600 text-white py-6 mt-12">
+        <div class="container mx-auto text-center">
+            <p>&copy; 2025 PsychCare. All rights reserved.</p>
+            <p class="mt-2">Contact us: support@psychcare.in</p>
+        </div>
+    </footer>
+
+    <script>
+        // Mock data for districts, centers, and website links
+        const data = {
+            Maharashtra: {
+                districts: ["Mumbai", "Pune", "Nagpur"],
+                centers: {
+                    Mumbai: { name: "Mumbai MindCare", doctor: "Dr. Anil Sharma", address: "123 Marine Drive, Mumbai", website: "https://mumbaimindcare.example.com" },
+                    Pune: { name: "Pune Wellness Clinic", doctor: "Dr. Priya Desai", address: "456 FC Road, Pune", website: "https://punewellness.example.com" },
+                    Nagpur: { name: "Nagpur Mental Health Hub", doctor: "Dr. Rajesh Gupta", address: "789 Central Avenue, Nagpur", website: "https://nagpurmindhub.example.com" }
+                }
+            },
+            Delhi: {
+                districts: ["New Delhi", "South Delhi"],
+                centers: {
+                    "New Delhi": { name: "Delhi Serenity Center", doctor: "Dr. Sanjay Verma", address: "321 Connaught Place, New Delhi", website: "https://delhiserene.example.com" },
+                    "South Delhi": { name: "South Delhi Mind Clinic", doctor: "Dr. Neha Kapoor", address: "654 Saket, South Delhi", website: "https://southdelhimind.example.com" }
+                }
+            },
+            Karnataka: {
+                districts: ["Bangalore", "Mysore"],
+                centers: {
+                    Bangalore: { name: "Bangalore Peace Clinic", doctor: "Dr. Vikram Rao", address: "987 MG Road, Bangalore", website: "https://bangalorepeace.example.com" },
+                    Mysore: { name: "Mysore MindSpace", doctor: "Dr. Lakshmi Nair", address: "123 Kalidasa Road, Mysore", website: "https://mysoremindspace.example.com" }
+                }
+            },
+            "Tamil Nadu": {
+                districts: ["Chennai", "Coimbatore"],
+                centers: {
+                    Chennai: { name: "Chennai Harmony Clinic", doctor: "Dr. Arjun Pillai", address: "456 Anna Salai, Chennai", website: "https://chennaiharmony.example.com" },
+                    Coimbatore: { name: "Coimbatore Wellness Hub", doctor: "Dr. Meena Iyer", address: "789 Avinashi Road, Coimbatore", website: "https://coimbatorewellness.example.com" }
+                }
+            },
+            "Uttar Pradesh": {
+                districts: ["Lucknow", "Kanpur"],
+                centers: {
+                    Lucknow: { name: "Lucknow MindCare", doctor: "Dr. Sameer Yadav", address: "321 Gomti Nagar, Lucknow", website: "https://lucknowmindcare.example.com" },
+                    Kanpur: { name: "Kanpur Serenity Clinic", doctor: "Dr. Anjali Singh", address: "654 Mall Road, Kanpur", website: "https://kanpurserenity.example.com" }
+                }
+            }
+        };
+
+        // State and District logic
+        const stateSelect = document.getElementById('state');
+        const districtSelect = document.getElementById('district');
+        const centerInfo = document.getElementById('center-info');
+        const centerName = document.getElementById('center-name');
+        const doctorName = document.getElementById('doctor-name');
+        const centerAddress = document.getElementById('center-address');
+        const bookBtn = document.getElementById('book-btn');
+        const popup = document.getElementById('popup');
+        const popupMessage = document.getElementById('popup-message');
+        const centerLink = document.getElementById('center-link');
+        const closePopup = document.getElementById('close-popup');
+
+        stateSelect.addEventListener('change', () => {
+            const state = stateSelect.value;
+            districtSelect.innerHTML = '<option value="">Select a District</option>';
+            districtSelect.disabled = !state;
+
+            if (state && data[state]) {
+                data[state].districts.forEach(district => {
+                    const option = document.createElement('option');
+                    option.value = district;
+                    option.textContent = district;
+                    districtSelect.appendChild(option);
+                });
+            }
+            centerInfo.classList.add('hidden');
+            popup.classList.add('hidden');
+        });
+
+        districtSelect.addEventListener('change', () => {
+            const state = stateSelect.value;
+            const district = districtSelect.value;
+
+            if (state && district && data[state].centers[district]) {
+                const center = data[state].centers[district];
+                centerName.textContent = `Center: ${center.name}`;
+                doctorName.textContent = `Doctor: ${center.doctor}`;
+                centerAddress.textContent = `Address: ${center.address}`;
+                centerInfo.classList.remove('hidden');
+            } else {
+                centerInfo.classList.add('hidden');
+            }
+        });
+
+        bookBtn.addEventListener('click', () => {
+            const state = stateSelect.value;
+            const district = districtSelect.value;
+            const date = document.getElementById('appointment-date').value;
+
+            if (state && district && date) {
+                const center = data[state].centers[district];
+                popupMessage.textContent = `Your appointment at ${center.name} with ${center.doctor} on ${date} is confirmed!`;
+                centerLink.href = center.website;
+                popup.classList.remove('hidden');
+            } else {
+                alert('Please select state, district, and date.');
+            }
+        });
+
+        closePopup.addEventListener('click', () => {
+            popup.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>
